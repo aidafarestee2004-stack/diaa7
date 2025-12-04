@@ -1,0 +1,374 @@
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso Secreto Minimalista</title>
+    <!-- Carga de Tailwind CSS para estilos modernos y responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carga de Dancing Script (para el resto de la app) y Caveat (para la cita, más legible) -->
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Dancing+Script:wght@700;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* Definición de la nueva paleta de colores: Menta y Coral */
+        :root {
+            --color-bg-light: #f5fff8; /* Verde menta muy claro, casi blanco */
+            --color-primary: #4CAF50;    /* CAMBIADO: Verde Menta Más Oscuro */
+            --color-secondary: #ff6e71; /* Coral o Rojo suave */
+        }
+        
+        /* Estilos generales */
+        body { 
+            /* Se aplica Dancing Script como fuente base para todo */
+            font-family: 'Dancing Script', cursive; 
+            font-weight: 700; /* Aseguramos que sea negrita */
+            color: #333; /* Texto oscuro para buen contraste en general (solo se ve en el mensaje de ayuda) */
+            height: 100vh; 
+            
+            background-color: var(--color-bg-light); 
+        }
+
+        /* La clase script-text ya no es necesaria, pero la dejamos para no romper el HTML */
+        .script-text {
+            /* Mantenemos el peso de fuente alto para los títulos */
+            font-weight: 900 !important; 
+        }
+
+        /* Estilo para la cita, usando una cursiva más legible (Caveat) */
+        .legible-script-text {
+            font-family: 'Caveat', cursive !important;
+            font-weight: 700 !important;
+            font-size: 1.5rem !important; /* Aumentamos el tamaño para Caveat */
+        }
+        
+        /* Estilos de la tarjeta/contenedor */
+        .card-container { 
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2); 
+            border: 1px solid rgba(0, 0, 0, 0.05); 
+            height: 100%; 
+            display: flex;
+            flex-direction: column;
+            justify-content: center; 
+
+            /* --- IMAGEN DE FONDO EN LA TARJETA (ACTUALIZADA) --- */
+            background-image: url('https://i.imgur.com/8KCrFe3.jpeg'); 
+            background-size: cover; 
+            background-position: center center;
+            
+            /* Fondo blanco CASI 100% OPACO (98%) para ocultar la imagen */
+            background-color: rgba(255, 255, 255, 0.98); 
+            backdrop-filter: blur(2px); 
+        }
+
+        /* Estilo específico para el fondo del mensaje secreto */
+        .secret-message-box {
+            /* CAMBIADO: Fondo blanco semi-transparente para ver el fondo */
+            background-color: rgba(255, 255, 255, 0.6); 
+            /* CAMBIADO: Texto negro para ser legible sobre el fondo blanco */
+            color: #333; 
+        }
+        
+        /* Ocultar las secciones inicialmente */
+        .content-section { display: none; }
+
+        /* Estilo para el botón principal de desbloqueo (Predeterminado: Coral) */
+        .btn-primary {
+            background-color: var(--color-secondary); /* Usando el color Coral */
+            color: black; /* CAMBIADO A NEGRO */
+            font-weight: 900 !important; /* Aseguramos la negrita */
+            transition: background-color 0.3s, transform 0.1s;
+        }
+        .btn-primary:hover {
+            background-color: var(--color-primary); /* Cambia a Menta Oscuro al pasar el ratón */
+            transform: translateY(-1px); /* Efecto sutil al pasar el ratón */
+        }
+        
+        /* Estilo para el botón de pista (Verde/Menta) */
+        .btn-clue-green {
+            background-color: var(--color-primary); /* Usando el color Menta Oscuro */
+            color: black; 
+            font-weight: 900 !important;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+        /* CAMBIO SOLICITADO: Mantiene el color primario (verde) al hacer hover */
+        .btn-clue-green:hover {
+            background-color: var(--color-primary); /* Mantiene el color Menta Oscuro */
+            transform: translateY(-1px);
+        }
+        
+        /* NUEVO ESTILO: Botón de opción secundaria (Rojo/Coral) */
+        .btn-secondary-red {
+            background-color: var(--color-secondary); /* Usando el color Coral */
+            color: black; 
+            font-weight: 900 !important;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+        .btn-secondary-red:hover {
+            background-color: #ffb8c0; /* Coral más claro al pasar el ratón */
+            transform: translateY(-1px);
+        }
+
+        /* Estilo para el input */
+        .input-focus-style:focus {
+             border-color: var(--color-primary);
+             box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.4); /* Sombra de enfoque Menta Oscuro personalizada */
+        }
+
+        /* Estilo para el placeholder usando la fuente Dancing Script (ya aplicada globalmente, pero se mantiene la regla por compatibilidad) */
+        #password-input::placeholder {
+            font-family: 'Dancing Script', cursive !important; 
+            font-weight: 900 !important; 
+            font-size: 1.125rem; 
+            color: #000; 
+            opacity: 1; 
+        }
+        
+        /* Regla de formato 9:16 para pantallas más grandes (simulación de móvil) */
+        @media (min-width: 640px) { 
+            .app-9-16 {
+                max-width: 400px;
+                max-height: 711px; 
+                aspect-ratio: 9 / 16;
+                overflow: hidden; 
+            }
+            .card-container {
+                overflow-y: auto; 
+            }
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8 h-screen flex items-center justify-center">
+
+    <!-- Aplicamos la clase 9:16 y el 'overflow-hidden' para mantener el ratio en pantallas grandes -->
+    <div id="app-container" class="app-9-16 w-full max-w-md">
+
+        <!-- Sección 1: Formulario de Contraseña (Vista Inicial) -->
+        <!-- AUMENTADO MÁXIMO DEL MARGEN SUPERIOR: pt-40 y sm:pt-48 -->
+        <section id="password-form-section" class="content-section block card-container pt-40 pb-12 px-6 sm:pt-48 sm:pb-16 sm:px-10 rounded-xl">
+            
+            <!-- Títulos y mensaje -->
+            <div>
+                <!-- Títulos con la letra ligada en blanco y negrita (Sombra negra simple, sin brillo) -->
+                <h1 class="text-4xl font-light mb-4 text-center" style="color: white; text-shadow: 0 0 10px #000, 0 0 20px #000, 0 0 30px #000;">MENSAJE OCULTO</h1>
+                <h2 class="text-xl font-bold mb-8 text-center" style="color: white; text-shadow: 0 0 10px #000, 0 0 20px #000, 0 0 30px #000;">Introduce el codigo para desbloquear la pista</h2>
+                
+                <!-- El message-box usa ahora la fuente global del body -->
+                <div id="message-box" class="hidden p-3 mb-4 rounded-lg text-center" role="alert"></div>
+
+                <!-- El input usa la fuente global del body -->
+                <input type="text" id="password-input" class="input-focus-style w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none" 
+                       style="border-color: var(--color-primary);" placeholder="Clave secreta">
+            </div>
+
+            <!-- Botón ubicado inmediatamente después del input, con mt-8 para separar -->
+            <button onclick="checkPassword()" class="btn-primary w-full mt-8 py-3 rounded-lg shadow-xl hover:shadow-2xl text-lg font-extrabold">
+                Desbloquear Contenido
+            </button>
+        </section>
+
+        <!-- Sección 2: Contenido Secreto (Solo visible tras la contraseña correcta) -->
+        <!-- MARGEN SUPERIOR AJUSTADO PARA CONSISTENCIA: pt-24 y sm:pt-32 -->
+        <section id="secret-content-section" class="content-section card-container pt-24 pb-12 px-6 sm:pt-32 sm:pb-16 sm:px-10 rounded-xl border-4" style="border-color: var(--color-primary);">
+            
+            <!-- Contenedor para mensaje secreto -->
+            <div>
+                <!-- Título con viñeta redondeada, rojo más fuerte, y traslúcido (0.8) con letras negras -->
+                <div class="text-center mb-2">
+                    <h1 class="text-3xl font-extrabold py-2 px-4 rounded-xl inline-block" 
+                        style="color: black; text-shadow: none; background-color: rgba(255, 120, 120, 0.8);">
+                         ¡PISTA DESBLOQUEADA! 
+                    </h1>
+                </div>
+                <!-- Subtítulo en BLANCO con SOMBRA para que resalte -->
+                <p class="text-white text-center mb-6 font-semibold" style="text-shadow: 0 0 5px #000, 0 0 10px #000;">Acceso verificado.</p>
+                
+                <!-- Contenedor del mensaje con fondo oscuro semi-transparente para la legibilidad -->
+                <div class="secret-message-box p-6 rounded-lg text-lg border-l-4 shadow-lg" style="border-color: var(--color-secondary);">
+                    <!-- Cita con la letra ligada en NEGRO y fuente CAVEAT -->
+                    <p class="font-medium text-black legible-script-text">"Donde la ropa se esconde tranquila y a oscuras, para acompañarte a todos lados."</p>
+                    <!-- Firma en NEGRO con la fuente global (Dancing Script) -->
+                    <p class="mt-4 text-sm text-right font-light italic text-black">— DIA 17</p>
+                </div>
+            </div>
+
+            <!-- Botón de cerrar sesión ubicado con mt-8 -->
+            <button onclick="showPasswordForm()" class="w-full bg-gray-300 text-gray-700 py-3 mt-8 rounded-lg hover:bg-gray-400 transition duration-300 shadow-md">
+                Cerrar Sesión / Volver a Contraseña
+            </button>
+        </section>
+
+        <!-- Sección 3: Pregunta de Pista (Aparece tras 3 fallos) -->
+        <section id="clue-prompt-section" class="content-section card-container pt-32 pb-12 px-6 sm:pt-40 sm:pb-16 sm:px-10 rounded-xl border-4" style="border-color: var(--color-secondary);">
+            <div class="text-center flex flex-col justify-center h-full">
+                <!-- Título del Cuestionario (Viñeta Verde Oscuro) -->
+                <div class="text-center mb-8">
+                    <h1 class="text-3xl font-extrabold py-2 px-4 rounded-xl inline-block text-white" 
+                        style="text-shadow: none; background-color: rgba(76, 175, 80, 0.8);"> 
+                        ¿QUIERES VER UNA PISTA?
+                    </h1>
+                </div>
+                <!-- Texto del Cuestionario (Letras Blancas con Sombra) -->
+                <p class="text-white mb-10 legible-script-text" style="text-shadow: 0 0 5px #000, 0 0 10px #000;">
+                    Has fallado el código 3 veces. ¿Te gustaría una pequeña ayuda?
+                </p>
+                
+                <!-- Contenedor Flex para los botones: Uno al lado del otro y espaciados -->
+                <div class="flex gap-4">
+                    <!-- Botón SI (abre la pista) - Verde Menta Oscuro -->
+                    <button onclick="showClueContent()" class="btn-clue-green flex-1 py-2 rounded-2xl shadow-xl text-lg font-extrabold">
+                        Sí
+                    </button>
+                    <!-- Botón NO (vuelve al inicio y resetea los intentos) - CAMBIADO A ROJO/CORAL -->
+                    <button onclick="resetAndShowPasswordForm()" class="btn-secondary-red flex-1 py-2 rounded-2xl shadow-xl text-lg font-extrabold">
+                        No, volver al inicio
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección 4: Pista Desbloqueada (Aparece al decir Sí) -->
+        <section id="clue-content-section" class="content-section card-container pt-24 pb-12 px-6 sm:pt-32 sm:pb-16 sm:px-10 rounded-xl border-4" style="border-color: var(--color-primary);">
+            
+            <div>
+                <!-- Título de la Pista con viñeta verde (Menta Oscuro) -->
+                <div class="text-center mb-6">
+                    <h1 class="text-3xl font-extrabold py-2 px-4 rounded-xl inline-block" 
+                        style="color: black; text-shadow: none; background-color: rgba(76, 175, 80, 0.8);">
+                         ¡PISTA DESBLOQUEADA! 
+                    </h1>
+                </div>
+
+                <!-- Contenedor del mensaje con fondo blanco semi-transparente -->
+                <div class="secret-message-box p-6 rounded-lg text-lg border-l-4 shadow-lg" style="border-color: var(--color-primary);">
+                    <p class="font-medium text-black legible-script-text">
+                        "Deja que la luz atraviese tu papel, y lo que estaba oculto aparecerá."
+                    </p>
+                </div>
+                
+                <!-- TEXTO CAMBIADO A BLANCO (text-white) -->
+                <p class="text-white text-center mt-6 legible-script-text text-base" style="text-shadow: 0 0 5px #000, 0 0 10px #000;">
+                    Vuelve a la página principal con la pista en mente.
+                </p>
+            </div>
+
+            <!-- Botón de volver a intentar (resetea los intentos) - VERDE OSCURO Y REDONDEADO -->
+            <button onclick="resetAndShowPasswordForm()" class="btn-clue-green w-full py-2 mt-10 rounded-2xl shadow-xl text-lg font-extrabold">
+                Volver a la Clave Secreta
+            </button>
+        </section>
+    </div>
+
+    <script>
+        // --- CONFIGURACIÓN DE LA APLICACIÓN ---
+        // Contraseña: "904318" (Coherente con la pista)
+        const CORRECT_PASSWORD = "904318"; 
+        const MAX_ATTEMPTS = 3; // Límite de intentos
+        let failedAttempts = 0; // Contador de intentos fallidos
+        
+        // --- MANEJO DE VISTAS Y ESTADO ---
+
+        function setView(viewId) {
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.style.display = 'none';
+            });
+            const activeSection = document.getElementById(viewId);
+            if (activeSection) {
+                activeSection.style.display = 'block'; // Volvemos a 'block' para el flujo normal
+            }
+        }
+
+        function showMessage(type, text) {
+            const msgBox = document.getElementById('message-box');
+            msgBox.textContent = text;
+            /* La fuente ahora la hereda del body */
+            msgBox.className = 'p-3 mb-4 rounded-lg text-center'; 
+            
+            // Usando colores de la nueva paleta (Menta y Coral)
+            if (type === 'error') {
+                msgBox.classList.add('bg-red-100', 'text-red-700', 'border', 'border-red-400', 'block');
+            } else if (type === 'success') {
+                msgBox.classList.add('block');
+                msgBox.style.backgroundColor = '#e6fffa'; /* Menta muy claro */
+                msgBox.style.color = '#388e3c'; /* Verde oscuro para contraste */
+            }
+        }
+        
+        function hideMessage() {
+            document.getElementById('message-box').classList.add('hidden');
+        }
+
+        // --- FUNCIONES DE NAVEGACIÓN ---
+
+        function showPasswordForm() {
+            setView('password-form-section');
+            document.getElementById('password-input').value = '';
+            document.getElementById('password-input').focus();
+            hideMessage();
+        }
+
+        // Nueva función: Muestra el cuestionario (Sección 3)
+        function showCluePrompt() {
+            setView('clue-prompt-section');
+            hideMessage(); 
+        }
+
+        // Nueva función: Muestra la pista (Sección 4)
+        function showClueContent() {
+            setView('clue-content-section');
+        }
+
+        // Nueva función: Resetea los intentos y vuelve al formulario (Usado por los botones "No" y "Volver")
+        function resetAndShowPasswordForm() {
+            failedAttempts = 0; // Resetea los intentos para empezar de nuevo
+            showPasswordForm();
+        }
+
+        function showSecretContent() {
+            setView('secret-content-section');
+        }
+
+        // --- LÓGICA DE VALIDACIÓN ---
+
+        function checkPassword() {
+            const input = document.getElementById('password-input').value.trim();
+            hideMessage();
+
+            if (input === CORRECT_PASSWORD) {
+                showMessage('success', '¡Contraseña correcta! Abriendo mensaje...');
+                failedAttempts = 0; // Resetea los intentos al tener éxito
+                setTimeout(showSecretContent, 1000); 
+            } else {
+                
+                document.getElementById('password-input').value = ''; // Limpiar campo
+                document.getElementById('password-input').focus();
+                
+                failedAttempts++; // Incrementa el intento
+
+                if (failedAttempts >= MAX_ATTEMPTS) {
+                    showMessage('error', `Contraseña incorrecta. Has fallado ${failedAttempts} veces. Mostrando opción de pista...`);
+                    // Muestra el cuestionario tras el tercer intento
+                    setTimeout(showCluePrompt, 1500); 
+                } else {
+                    showMessage('error', 'Contraseña incorrecta. Inténtalo de nuevo.');
+                }
+            }
+        }
+        
+        // Agrega evento Enter para el input y la inicialización
+        document.addEventListener('DOMContentLoaded', () => {
+            const input = document.getElementById('password-input');
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    checkPassword();
+                }
+            });
+            
+            // La aplicación comienza en el formulario de contraseña
+            showPasswordForm();
+        });
+        
+    </script>
+
+</body>
+</html>
+
